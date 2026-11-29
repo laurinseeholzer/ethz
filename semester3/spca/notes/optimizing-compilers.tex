@@ -1,0 +1,44 @@
+\section{Optimizing Compilers}
+
+\subsection{Automated Optimization Passes}
+
+\begin{definition}
+    \textbf{Three Major Compiler Capabilities:}
+    \begin{itemize}
+        \item \textbf{Code Motion (Hoisting):} Moves loop-invariant computations out of the loop body so they execute only once.
+        \item \textbf{Strength Reduction:} Replaces expensive operations with cheaper ones:
+        \begin{itemize}
+            \item Replaces loop index multiplication with sequential pointer increments.
+            \item Replaces constant integer multiplication with bitwise shifts and additions (\texttt{leaq}).
+        \end{itemize}
+        \item \textbf{Common Subexpression Elimination (CSE):} Reuses intermediate subexpression calculations across neighboring expressions (e.g., caching $i \times n + j$ in array stencils).
+    \end{itemize}
+\end{definition}
+
+\subsection{Critical Optimization Blockers}
+
+\begin{important}
+    \textbf{Blocker 1: Opaque Procedure Calls:} Compilers treat function calls as black boxes with potential side effects on memory or global state:
+    \begin{itemize}
+        \item \textbf{The \texttt{strlen(s)} Penalty:} In \texttt{for (int i = 0; i \lt{} strlen(s); i++)}, because the loop body may alter characters in \texttt{s}, the compiler cannot prove that string length is constant. Re-evaluating $O(n)$ \texttt{strlen} on every iteration degrades the loop from $O(n)$ to $O(n^2)$ time!
+    \end{itemize}
+\end{important}
+
+\begin{important}
+    \textbf{Blocker 2: Memory Aliasing:} When two pointers could reference the same memory location, writing through one forces memory stores and reloadings from the second:
+    \begin{itemize}
+        \item \textbf{Example:} In \texttt{*xp += *yp; *xp += *yp;}, if \texttt{xp == yp}, result is $4x$ instead of $3x$. The compiler cannot combine this into \texttt{*xp += 2 * *yp}.
+        \item \textbf{C99 \texttt{restrict} Keyword:} Developer contract (\texttt{long * restrict xp}) guaranteeing no other pointer aliases this object, allowing register caching and vectorization.
+    \end{itemize}
+\end{important}
+
+\subsection{Advanced Loop Transformation: Tiling}
+
+\begin{theorem}
+    \textbf{Loop Blocking / Tiling for Cache Locality:}
+    Restructures $n \times n$ matrix multiplication into $B \times B$ submatrix blocks:
+    \begin{itemize}
+        \item Sizing $B$ such that $3B^2 \times \text{sizeof}(\text{double}) \le C_{\text{cache}}$ ensures submatrices remain entirely cache-resident during tile computation.
+        \item Drops cache misses from $O(n^3)$ (naive MMM) to $O(n^3 / B)$ (tiled MMM).
+    \end{itemize}
+\end{theorem}

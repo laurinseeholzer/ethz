@@ -1,0 +1,76 @@
+\section{Cache Memory Systems}
+
+\subsection{Cache Geometry and Address Bit Partitioning}
+
+\begin{definition}
+    \textbf{Cache Architecture Parameters $(S, E, B)$:}
+    \begin{itemize}
+        \item $S = 2^s$: Number of sets.
+        \item $E$: Associativity (number of cache lines per set).
+        \item $B = 2^b$: Block size in bytes (payload data transferred together).
+        \item \textbf{Total Capacity ($C$):} $C = S \times E \times B$ data bytes (excludes metadata: valid, dirty, and tag bits).
+    \end{itemize}
+\end{definition}
+
+\begin{theorem}
+    \textbf{Address Partitioning ($m$ physical address bits):}
+    \begin{center}
+        \renewcommand{\arraystretch}{1.2}
+        \begin{tabular}{|c|c|c|}
+            \hline
+            $t = m - (s + b)$ bits & $s = \log_2(S)$ bits & $b = \log_2(B)$ bits \\
+            \hline
+            \textbf{Tag ($t$)} & \textbf{Set Index ($s$)} & \textbf{Block Offset ($b$)} \\
+            \hline
+        \end{tabular}
+    \end{center}
+    \begin{itemize}
+        \item \textbf{Offset ($b$):} Selects byte within the $B$-byte block.
+        \item \textbf{Index ($s$):} Selects cache set ($0$ to $S-1$). Middle bits ensure contiguous blocks hash to different sets.
+        \item \textbf{Tag ($t$):} Compared in parallel across set lines to confirm block match.
+    \end{itemize}
+\end{theorem}
+
+\begin{definition}
+    \textbf{Cache Organization Classification:}
+    \begin{itemize}
+        \item \textbf{Direct-Mapped ($E = 1$):} Exactly one line per set. Fast lookups, but high conflict miss rate.
+        \item \textbf{Set-Associative ($E > 1$):} $E$ lines per set. Tags compared in parallel; balances hit latency and conflict misses.
+        \item \textbf{Fully Associative ($S = 1, s = 0$):} Single set containing all lines; address has only Tag and Offset. Zero conflict misses, but requires expensive parallel comparators (used in TLBs).
+    \end{itemize}
+\end{definition}
+
+\subsection{Miss Classifications and Write Policies}
+
+\begin{definition}
+    \textbf{Miss Classifications (The 3C Model + Coherence):}
+    \begin{itemize}
+        \item \textbf{Compulsory (Cold):} Very first access to a block.
+        \item \textbf{Conflict:} Multiple active blocks map to the same set in direct-mapped or set-associative caches.
+        \item \textbf{Capacity:} Program working set exceeds total cache size $C$.
+        \item \textbf{Coherence:} Multi-core invalidation caused by another CPU core writing to the line.
+    \end{itemize}
+\end{definition}
+
+\begin{theorem}
+    \textbf{Write Hit Policies:}
+    \begin{itemize}
+        \item \textbf{Write-Through:} Writes immediately to both cache and memory. High bus traffic.
+        \item \textbf{Write-Back:} Writes only to cache and sets \textbf{Dirty Bit ($D=1$)}. Memory updated only on eviction. Minimizes bus traffic.
+    \end{itemize}
+    \textbf{Write Miss Policies:}
+    \begin{itemize}
+        \item \textbf{Write-Allocate:} Fetches block from memory into cache, then executes write (standard with Write-Back).
+        \item \textbf{No-Write-Allocate:} Bypasses cache, writes directly to memory (standard with Write-Through).
+    \end{itemize}
+\end{theorem}
+
+\subsection{Cache-Conscious Performance}
+
+\begin{important}
+    \textbf{Array Traversal Stride:} In C, 2D arrays are stored in row-major order:
+    \begin{itemize}
+        \item \textbf{Row-Major (\texttt{copyij}, Stride-1):} Traverses contiguous memory addresses. Exploits spatial locality across the cache line ($\text{miss rate} = \text{sizeof}(T) / B$).
+        \item \textbf{Column-Major (\texttt{copyji}, Stride-$N$):} Strides by an entire row ($N \times \text{sizeof}(T)$ bytes). Evicts cached lines before next reuse, causing up to a 100\% miss rate and cache thrashing.
+    \end{itemize}
+\end{important}

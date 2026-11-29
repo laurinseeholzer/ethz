@@ -89,37 +89,67 @@
 \end{theorem}
 
 \begin{definition}
+    \textbf{Elementarfigur:}
+    Eine Teilmenge $E \subset \mathbb{R}^n$ der Form
+    $$ E = \bigcup_{k=1}^K Q_k $$
+    wobei die Quader $Q_k$ ($1 \le k \le K$) paarweise disjunkt sind, heisst \textbf{Elementarfigur}. Das Jordan-Mass (Volumen) einer Elementarfigur ist die Summe der Quadervolumina:
+    $$ \mu(E) := \sum_{k=1}^K \mu(Q_k) $$
+\end{definition}
+
+\begin{definition}
     \textbf{Jordan-Messbarkeit \& Jordan-Volumen:}
-    Eine beschränkte Teilmenge $B \subset \mathbb{R}^n$ heisst \textbf{Jordan-messbar}, falls ihre charakteristische Funktion
-    $$ \chi_B(x) = \begin{cases} 1, & x \in B \\ 0, & x \notin B \end{cases} $$
-    über einem Quader $Q \supset B$ Riemann-integrierbar ist. In diesem Fall ist das \textbf{Jordan-Volumen} definiert als:
-    $$ \operatorname{vol}(B) = \mu(B) := \int_Q \chi_B(x) \, dx = \int_B 1 \, dx $$
-    Für eine Funktion $f: B \to \mathbb{R}$ setzt man $\int_B f \, dx := \int_Q \tilde{f} \, dx$ mit $\tilde{f} = f \cdot \chi_B$.
+    Eine beschränkte Teilmenge $\Omega \subset \mathbb{R}^n$ heisst \textbf{Jordan-messbar}, falls es einen kompakten Quader $Q \subset \mathbb{R}^n$ mit $\Omega \subset Q$ gibt, sodass ihre charakteristische Funktion
+    $$ \chi_\Omega(x) = \begin{cases} 1, & x \in \Omega \\ 0, & x \notin \Omega \end{cases} $$
+    über $Q$ Riemann-integrierbar ist. In diesem Fall ist das $n$-dimensionale \textbf{Jordan-Mass} (Volumen / Inhalt) definiert als:
+    $$ \operatorname{vol}(\Omega) = \mu(\Omega) := \int_Q \chi_\Omega(x) \, d\mu = \int_\Omega 1 \, d\mu $$
 \end{definition}
 
 \begin{theorem}
-    \textbf{Rand-Kriterium für Jordan-Messbarkeit:}
-    Eine beschränkte Menge $B \subset \mathbb{R}^n$ ist genau dann Jordan-messbar, wenn ihr topologischer Rand $\partial B$ eine Lebesgue-Nullmenge ist:
-    $$ B \text{ ist Jordan-messbar} \iff \mu(\partial B) = 0 $$
+    \textbf{Charakterisierungssatz für Jordan-Messbarkeit (Folie 10):}
+    Es sei $\Omega \subset \mathbb{R}^n$ beschränkt. Dann sind die folgenden Aussagen äquivalent:
+    \begin{enumerate}
+        \item $\Omega$ ist Jordan-messbar.
+        \item Für jedes $\varepsilon > 0$ gibt es Elementarfiguren $E, G \subset \mathbb{R}^n$ mit $E \subset \Omega \subset G$ und:
+        $$ \mu(G \setminus E) = \mu(G) - \mu(E) < \varepsilon $$
+        \item $\partial \Omega$ ist Jordan-messbar und $\mu(\partial \Omega) = 0$ (der Rand ist eine Lebesgue-Nullmenge).
+    \end{enumerate}
+    In jedem dieser Fälle gilt für das Jordan-Mass:
+    $$ \mu(\Omega) = \inf \{ \mu(G) \mid G \supset \Omega \text{ ist Elementarfigur} \} = \sup \{ \mu(E) \mid E \subset \Omega \text{ ist Elementarfigur} \} $$
+\end{theorem}
+
+\begin{definition}
+    \textbf{Riemann-Integral über Jordan-Bereichen:}
+    Es sei $\Omega \subset \mathbb{R}^n$ Jordan-messbar und $f: \Omega \to \mathbb{R}$ eine beschränkte Funktion.
+    \begin{itemize}
+        \item $f$ heisst über $\Omega$ \textbf{Riemann-integrierbar}, falls es einen abgeschlossenen Quader $Q$ mit $\Omega \subset Q$ gibt, sodass $f \cdot \chi_\Omega$ über $Q$ Riemann-integrierbar ist. In diesem Fall setzen wir:
+        $$ \int_\Omega f \, d\mu := \int_Q f \cdot \chi_\Omega \, d\mu $$
+        \item \textbf{Gebietsadditivität:} Ist $\Omega = \bigcup_{k=1}^K \Omega_k$ eine Zerlegung von $\Omega$ in disjunkte, Jordan-messbare Teilmengen, so gilt:
+        $$ \int_\Omega f \, d\mu = \sum_{k=1}^K \int_{\Omega_k} f \, d\mu $$
+    \end{itemize}
+\end{definition}
+
+\begin{theorem}
+    \textbf{Lebesguesches Kriterium auf Jordan-Bereichen:}
+    Eine beschränkte Funktion $f: \Omega \to \mathbb{R}$ auf einer Jordan-messbaren Menge $\Omega$ ist genau dann über $\Omega$ Riemann-integrierbar, wenn die Menge ihrer Unstetigkeitsstellen eine Lebesgue-Nullmenge ist (d.h. wenn $f$ fast überall auf $\Omega$ stetig ist).
 \end{theorem}
 
 \begin{remark}
-    \textbf{Jordan-Messbarkeit $\iff$ Der Rand ist eine Nullmenge:}
+    \textbf{Jordan-Messbarkeit $\iff$ Der Rand ist eine Nullmenge (Didaktische Intuition):}
     \begin{enumerate}
-        \item \textbf{Definition:} Ein beschränktes Gebiet $B \subset \mathbb{R}^n$ ist Jordan-messbar genau dann, wenn das Volumen $\operatorname{vol}(B) = \int_Q \chi_B(x) \, dx$ als Riemann-Integral existiert.
-        \item \textbf{Lebesgue-Kriterium:} Die charakteristische Funktion $\chi_B$ ist genau dann Riemann-integrierbar, wenn ihre Unstetigkeitsstellen eine Nullmenge bilden.
-        \item \textbf{Wo springt $\chi_B$?}
+        \item \textbf{Definition:} Ein beschränktes Gebiet $\Omega \subset \mathbb{R}^n$ ist Jordan-messbar genau dann, wenn das Volumen $\operatorname{vol}(\Omega) = \int_Q \chi_\Omega(x) \, d\mu$ als Riemann-Integral existiert.
+        \item \textbf{Lebesgue-Kriterium:} Die charakteristische Funktion $\chi_\Omega$ ist genau dann Riemann-integrierbar, wenn ihre Unstetigkeitsstellen eine Nullmenge bilden.
+        \item \textbf{Wo springt $\chi_\Omega$?}
         \begin{itemize}
-            \item Im Inneren $\interior(B)$ ist $\chi_B \equiv 1$ lokal konstant $\implies$ $\chi_B$ ist stetig.
-            \item Im Äusseren $\mathbb{R}^n \setminus \overline{B}$ ist $\chi_B \equiv 0$ lokal konstant $\implies$ $\chi_B$ ist stetig.
-            \item An jedem Randpunkt $x \in \partial B$ enthält jede noch so kleine Umgebung sowohl Punkte aus $B$ ($\chi_B = 1$) als auch Punkte ausserhalb ($\chi_B = 0$). Die Funktion macht dort einen Sprung der Höhe $1$.
+            \item Im Inneren $\interior(\Omega)$ ist $\chi_\Omega \equiv 1$ lokal konstant $\implies$ $\chi_\Omega$ ist stetig.
+            \item Im Äusseren $\mathbb{R}^n \setminus \overline{\Omega}$ ist $\chi_\Omega \equiv 0$ lokal konstant $\implies$ $\chi_\Omega$ ist stetig.
+            \item An jedem Randpunkt $x \in \partial \Omega$ enthält jede noch so kleine Umgebung sowohl Punkte aus $\Omega$ ($\chi_\Omega = 1$) als auch Punkte ausserhalb ($\chi_\Omega = 0$). Die Funktion macht dort einen Sprung der Höhe $1$.
         \end{itemize}
-        Die Menge aller Unstetigkeitsstellen von $\chi_B$ ist also \textbf{exakt der topologische Rand $\partial B$}!
+        Die Menge aller Unstetigkeitsstellen von $\chi_\Omega$ ist also \textbf{exakt der topologische Rand $\partial \Omega$}!
     \end{enumerate}
     \textbf{Die fundamentale Erkenntnis:}
-    $$ \text{\textbf{$B$ ist Jordan-messbar}} \iff \text{\textbf{Der Rand $\partial B$ ist eine Lebesgue-Nullmenge ($\mu(\partial B) = 0$)}} $$
+    $$ \text{\textbf{$\Omega$ ist Jordan-messbar}} \iff \text{\textbf{Der Rand $\partial \Omega$ ist eine Lebesgue-Nullmenge ($\mu(\partial \Omega) = 0$)}} $$
     \textbf{Bedeutung für die Praxis:} \\
-    Nahezu alle in Geometrie, Physik und Klausuren relevanten Körper (Polygone, Ellipsoide, Zylinder, Tori sowie alle Bereiche mit stückweise $C^1$-glatten Begrenzungsflächen) besitzen Ränder der Dimension $n-1$. Da glatte Hyperflächen im $\mathbb{R}^n$ stets Nullmengen sind, sind \textbf{praktisch alle Standardkörper garantiert Jordan-messbar}. Nicht messbar sind nur pathologische Mengen mit "ausuferndem / fraktalem" Rand (wie z.B. $B = \mathbb{Q} \cap [0, 1]$, dessen Rand das gesamte Intervall $[0, 1]$ mit $\mu(\partial B) = 1 \neq 0$ ist).
+    Nahezu alle in Geometrie, Physik und Klausuren relevanten Körper (Polygone, Ellipsoide, Zylinder, Tori sowie alle Bereiche mit stückweise $C^1$-glatten Begrenzungsflächen) besitzen Ränder der Dimension $n-1$. Da glatte Hyperflächen im $\mathbb{R}^n$ stets Nullmengen sind, sind \textbf{praktisch alle Standardkörper garantiert Jordan-messbar}. Nicht messbar sind nur pathologische Mengen mit "ausuferndem / fraktalem" Rand (wie z.B. $\Omega = \mathbb{Q} \cap [0, 1]$, dessen Rand das gesamte Intervall $[0, 1]$ mit $\mu(\partial \Omega) = 1 \neq 0$ ist).
 \end{remark}
 
 

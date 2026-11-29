@@ -1,0 +1,59 @@
+\section{Exceptional Control Flow and Exceptions}
+
+\subsection{The Four Classes of Exceptions}
+
+\begin{definition}
+    \textbf{Exceptional Control Flow (ECF):} Hardware/software mechanism enabling the CPU to divert from sequential instruction execution in response to changes in system state.
+\end{definition}
+
+\begin{theorem}
+    \textbf{Exception Classification Matrix:}
+    \begin{center}
+        \renewcommand{\arraystretch}{1.2}
+        \setlength{\tabcolsep}{4pt}
+        \resizebox{\textwidth}{!}{
+        \begin{tabular}{|l|l|l|l|l|}
+            \hline
+            \textbf{Class} & \textbf{Cause} & \textbf{Async/Sync} & \textbf{Return Behavior} & \textbf{Examples} \\
+            \hline
+            \textbf{Interrupt} & External I/O device signal & Asynchronous & Always returns to $I_{\text{next}}$ & Timer tick, packet arrival, Ctrl-C \\
+            \textbf{Trap} & Intentional instruction & Synchronous & Always returns to $I_{\text{next}}$ & System calls (\texttt{syscall}), breakpoints \\
+            \textbf{Fault} & Potentially recoverable error & Synchronous & Retries $I_{\text{current}}$ or aborts & Page fault, divide error, segfault \\
+            \textbf{Abort} & Unrecoverable hardware failure & Synchronous & Never returns (aborts process) & Machine check, parity/ECC failure \\
+            \hline
+        \end{tabular}
+        }
+    \end{center}
+\end{theorem}
+
+\subsection{IDT Layout and Kernel Privilege Modes}
+
+\begin{definition}
+    \textbf{Interrupt Descriptor Table (IDT):} Array of 256 vector entries located via the \texttt{IDTR} register:
+    \begin{itemize}
+        \item \textbf{Vectors 0--31 (Intel-Reserved Exceptions):} Vector 0 (Divide Error), Vector 13 (General Protection Fault), Vector 14 (Page Fault).
+        \item \textbf{Vectors 32--255 (User / OS Defined):} Hardware device interrupts and software-defined traps.
+    \end{itemize}
+\end{definition}
+
+\begin{theorem}
+    \textbf{Privilege Modes (Ring 3 vs. Ring 0):}
+    \begin{itemize}
+        \item \textbf{User Mode (Ring 3):} Restricts execution; privileged instructions (\texttt{cli}, \texttt{sti}, \texttt{lidt}, \texttt{mov \%cr3}) and direct hardware/kernel page access are blocked.
+        \item \textbf{Kernel Mode (Ring 0):} Full access to physical address space, control registers, and CPU instructions.
+        \item \textbf{User-to-Kernel Transition:} Automatically triggered by exception entry; CPU switches to kernel stack and pushes user context (saved \texttt{\%rsp}, \texttt{\%ss}, \texttt{RFLAGS}, \texttt{\%cs}, and \texttt{\%rip}).
+    \end{itemize}
+\end{theorem}
+
+\subsection{Modern Hardware Interrupt Routing}
+
+\begin{theorem}
+    \textbf{PCIe Message-Signaled Interrupts (MSI / MSI-X):}
+    Modern PCIe devices eliminate dedicated physical interrupt pins by writing a memory transaction packet over the PCIe bus:
+    $$\text{PCIe Device Write Packet} \longrightarrow \text{IOMMU / IRTE} \longrightarrow \text{Target Core LAPIC}$$
+    \begin{enumerate}
+        \item Peripheral initiates an MSI memory write packet to a memory-mapped interrupt address.
+        \item Packet is intercepted and validated by the \textbf{Interrupt Remapping Table Entry (IRTE)} and \textbf{IOMMU} (providing isolation in virtualized and multi-core systems).
+        \item Interrupt message is delivered directly to the target CPU core's \textbf{Local APIC (LAPIC)}.
+    \end{enumerate}
+\end{theorem}

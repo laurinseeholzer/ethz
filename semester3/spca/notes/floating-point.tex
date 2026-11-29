@@ -1,0 +1,85 @@
+\section{Floating Point Arithmetic}
+
+\subsection{IEEE 754 Representation}
+
+\begin{definition}
+    \textbf{Numerical Formula:} Floating-point real numbers are represented as:
+    $$V = (-1)^s \times M \times 2^E$$
+    \begin{itemize}
+        \item \textbf{Sign ($s$):} 1-bit MSB ($0 \implies$ positive, $1 \implies$ negative).
+        \item \textbf{Exponent ($E$):} Encoded by $e$-bit unsigned field $\text{Exp}$.
+        \item \textbf{Significand ($M$):} Fractional real encoded by $f$-bit field $\text{frac}$.
+    \end{itemize}
+\end{definition}
+
+\begin{theorem}
+    \textbf{Standard Formats (Single vs. Double Precision):}
+    \begin{center}
+        \renewcommand{\arraystretch}{1.15}
+        \setlength{\tabcolsep}{5pt}
+        \begin{tabular}{|l|c|c|c|c|c|}
+            \hline
+            \textbf{Format} & \textbf{Total Width} & \textbf{Sign $s$} & \textbf{Exp $e$} & \textbf{Frac $f$} & \textbf{Bias ($2^{e-1}-1$)} \\
+            \hline
+            Single (\texttt{float}) & 32 bits & 1 & 8 & 23 & 127 \\
+            Double (\texttt{double}) & 64 bits & 1 & 11 & 52 & 1023 \\
+            \hline
+        \end{tabular}
+    \end{center}
+\end{theorem}
+
+\subsection{Numerical Categories}
+
+\begin{definition}
+    \textbf{Classification Summary:}
+    \begin{itemize}
+        \item \textbf{Normalized Values ($\text{Exp} \neq 00\dots0_2$ and $\text{Exp} \neq 11\dots1_2$):}
+        \begin{itemize}
+            \item Exponent: $E = \text{Exp} - \text{Bias}$
+            \item Significand: $M = 1.\text{frac} = 1 + \sum_{i=1}^{f} \text{frac}_{f-i} 2^{-i}$ (implicit leading 1, $1.0 \le M \lt 2.0$).
+        \end{itemize}
+        \item \textbf{Denormalized Values ($\text{Exp} = 00\dots0_2$):}
+        \begin{itemize}
+            \item Exponent: $E = 1 - \text{Bias}$ (smooth transition without precision gap).
+            \item Significand: $M = 0.\text{frac}$ (no implicit 1, $0.0 \le M \lt 1.0$).
+            \item Encodes $+0.0$ ($s=0$), $-0.0$ ($s=1$), and enables gradual underflow near zero.
+        \end{itemize}
+        \item \textbf{Special Values ($\text{Exp} = 11\dots1_2$):}
+        \begin{itemize}
+            \item If $\text{frac} = 00\dots0_2$: Represents $\pm\infty$ (overflow, division by zero).
+            \item If $\text{frac} \neq 00\dots0_2$: Represents $\text{NaN}$ (Not-a-Number, e.g., $\sqrt{-1}$, $\infty - \infty$).
+        \end{itemize}
+    \end{itemize}
+\end{definition}
+
+\subsection{Rounding and Hardware Mechanics}
+
+\begin{theorem}
+    \textbf{Round-to-Nearest, Ties-to-Even:} Default rounding mode eliminating statistical drift.
+    Hardware maintains intermediate calculations with Guard ($G$), Round ($R$), and Sticky ($S$) bits:
+    \begin{itemize}
+        \item $G$: Least significant bit of kept result.
+        \item $R$: First discarded bit (halfway point, weight $0.5$ of LSB).
+        \item $S$: Bitwise OR of all subsequent discarded bits ($S=1$ if any lower bit is 1).
+    \end{itemize}
+    $$\text{Round Up} \iff (R = 1 \text{ and } S = 1) \quad\text{or}\quad (R = 1 \text{ and } S = 0 \text{ and } G = 1)$$
+    Exact ties ($R=1, S=0$) round up only if $G=1$ to make the kept LSB even ($0$).
+\end{theorem}
+
+\subsection{Quirks and Machine-Level x86-64}
+
+\begin{important}
+    \textbf{Failure of Associativity:} Floating-point addition is \textbf{not associative}:
+    $$(10^{20} + -10^{20}) + 3.14 = 0.0 + 3.14 = 3.14$$
+    $$10^{20} + (-10^{20} + 3.14) = 10^{20} + (-10^{20}) = 0.0$$
+    Distributivity also fails ($a \times (b + c) \neq a \times b + a \times c$).
+\end{important}
+
+\begin{remark}
+    \textbf{x86-64 Constants and Instructions:}
+    \begin{itemize}
+        \item \textbf{No Floating-Point Immediates:} Floating-point constants cannot be immediate operands in x86-64 instructions. Compilers emit IEEE bit patterns into \texttt{.rodata} (\texttt{.LC0}) and load them via RIP-relative addressing (\texttt{movsd .LC0(\%rip), \%xmm0}).
+        \item \textbf{Scalar Instructions:} \texttt{movss}/\texttt{movsd}, \texttt{addss}/\texttt{addsd}, \texttt{subss}/\texttt{subsd}, \texttt{mulss}/\texttt{mulsd}, \texttt{divss}/\texttt{divsd}.
+        \item \textbf{Type Conversions:} \texttt{cvtsi2sd} (integer to double), \texttt{cvttsd2si} (double to integer with truncation).
+    \end{itemize}
+\end{remark}

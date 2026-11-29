@@ -122,33 +122,113 @@ compute:
         \item \textbf{\texttt{va\_end(ap)}:} Cleans up the \texttt{va\_list} before the function returns.
     \end{itemize}
 \end{definition}
-\subsection{Unorthodox Control Flow}
+\subsection{Unorthodox Control Flow and Coroutines}
 
 \begin{definition}
-    \textbf{Non-Local Jumps (\texttt{setjmp} \& \texttt{longjmp}):} Provide a mechanism in \texttt{<setjmp.h>} to transfer control directly across function boundaries up the call stack:
+    \textbf{Non-Local Jumps (\texttt{setjmp} / \texttt{longjmp}):} Bypass hierarchical call-return semantics to jump across stack frames:
     \begin{itemize}
-        \item \textbf{\texttt{setjmp(jmp\_buf env)}:} Saves the caller stack context and register state (\texttt{\%rsp}, \texttt{\%rip}, and callee-saved / preserved registers) into the environment buffer \texttt{env}. Returns \texttt{0} on direct invocation.
-        \item \textbf{\texttt{longjmp(jmp\_buf env, int val)}:} Restores the saved environment from \texttt{env}, jumping back to the \texttt{setjmp} callsite. Execution resumes as if \texttt{setjmp} had returned the value \texttt{val} (if \texttt{val} is \texttt{0}, \texttt{1} is returned instead).
+        \item \texttt{int setjmp(jmp\_buf env)}: Saves callee-saved registers, caller \texttt{\%rsp}, and return address \texttt{\%rip}. Returns 0 on direct call.
+        \item \texttt{void longjmp(jmp\_buf env, int val)}: Restores saved context and jumps to \texttt{setjmp} callsite. Resumes as if \texttt{setjmp} returned $\max(1, \text{val})$.
     \end{itemize}
 \end{definition}
 
+\begin{codeexample}
+// Musl libc x86-64 assembly implementations
+setjmp:
+    mov %rbx, (%rdi)       // Save callee-saved registers into jmp_buf
+    mov %rbp, 8(%rdi)
+    mov %r12, 16(%rdi)
+    mov %r13, 24(%rdi)
+    mov %r14, 32(%rdi)
+    mov %r15, 40(%rdi)
+    lea 8(%rsp), %rdx     // Compute caller %rsp (excluding return address)
+    mov %rdx, 48(%rdi)    // env[6] = caller %rsp
+    mov (%rsp), %rdx      // Fetch return address off stack
+    mov %rdx, 56(%rdi)    // env[7] = saved %rip
+    xor %eax, %eax        // Direct call returns 0
+    ret
+
+longjmp:
+    xor %eax, %eax
+    cmp $1, %esi          // If val == 0, CF = 1; else CF = 0
+    adc %esi, %eax        // %eax = val + (val == 0) -> never returns 0
+    mov (%rdi), %rbx      // Restore callee-saved registers
+    mov 8(%rdi), %rbp
+    mov 16(%rdi), %r12
+    mov 24(%rdi), %r13
+    mov 32(%rdi), %r14
+    mov 40(%rdi), %r15
+    mov 48(%rdi), %rsp    // Restore stack pointer
+    jmp *56(%rdi)         // Indirect jump to saved %rip
+\end{codeexample}
+
 \begin{important}
-    \textbf{Stack Frame Lifetime:} A \texttt{longjmp} can only jump backwards to an active stack frame that has not yet returned. Calling \texttt{longjmp} after the function containing the \texttt{setjmp} callsite has returned leads to undefined behavior, as its stack frame no longer exists.
+    \textbf{Stack Lifetime Rule:} Calling \texttt{longjmp} after the function containing the corresponding \texttt{setjmp} callsite has returned is catastrophic undefined behavior because its stack frame no longer exists.
 \end{important}
 
 \begin{definition}
-    \textbf{Coroutines:}
-    \begin{itemize}
-        \item \textbf{Cooperative Multitasking Paradigm:} Generalizes subroutines beyond rigid call/return semantics. While standard subroutines always start at the entry point and terminate upon return, coroutines can yield execution voluntarily and resume execution at the suspension point with their local state intact.
-        \item \textbf{Context Switching \& Stacks:} Requires explicit stack allocation (e.g., via \texttt{mmap} or \texttt{malloc}) and manual context switching between coroutine control blocks by saving/restoring the stack pointer (\texttt{\%rsp}) and callee-saved registers.
-    \end{itemize}
+    \textbf{Coroutine Control Block (CCB):} Coroutines voluntarily pause (\texttt{yield}) and resume with local state intact:
+\end{definition}
+
+\begin{codeexample}
+typedef void (co_start_fn)(void *);
+
+struct coroutine {
+    void *stack;         // Dynamically allocated stack buffer
+    jmp_buf env;         // Saved CPU execution context
+    co_start_fn *start;  // Initial function pointer
+    void *arg;           // Value passed across context switches
+};
+\end{codeexample}
+
+\begin{definition}
+    \textbf{Directed Context Switch (\texttt{co\_switchto}):} 3-step switch logic:
+    \begin{enumerate}
+        \item Save current coroutine state: \texttt{setjmp(cur\_co->env)}.
+        \item If direct return ($0$): update \texttt{cur\_co = next} and resume target: \texttt{longjmp(cur\_co->env, 1)}.
+        \item When resumed by another coroutine: return \texttt{cur\_co->arg}.
+    \end{enumerate}
+\end{definition}
+
+\begin{codeexample}
+void *co_switchto(struct coroutine *next, void *arg) {
+    next->arg = arg;
+    if (setjmp(cur_co->env) == 0) {
+        cur_co = next;
+        longjmp(cur_co->env, 1);
+    }
+    return cur_co->arg;
+}
+\end{codeexample}
+
+\begin{definition}
+    \textbf{Stack Initialization Trick (\texttt{co\_new}):} To launch a fresh coroutine on a newly allocated heap stack without kernel thread creation:
+    \begin{enumerate}
+        \item Execute baseline snapshot: \texttt{setjmp(co->env)}.
+        \item Patch stack pointer (\texttt{\%rsp}, index 6): $\texttt{co->env}[6] = \texttt{co->stack} + \text{STACK\_SIZE} - 16$.
+        \item Patch instruction pointer (\texttt{\%rip}, index 7): $\texttt{co->env}[7] = (\text{uintptr\_t})\text{start\_cl}$ (trampoline function).
+    \end{enumerate}
 \end{definition}
 
 \begin{definition}
-    \textbf{User-Level Threading (``Not Quite Threads''):}
+    \textbf{Cooperative Multitasking (\texttt{nathreads}):}
+    \begin{center}
+        \renewcommand{\arraystretch}{1.15}
+        \setlength{\tabcolsep}{8pt}
+        \begin{tabular}{|l|l|l|}
+            \hline
+            \textbf{State} & \textbf{Trigger / Condition} & \textbf{Next State} \\
+            \hline
+            \texttt{NAT\_FREE} & \texttt{nathread\_create()} allocates slot & \texttt{NAT\_RUNNABLE} \\
+            \texttt{NAT\_RUNNABLE} & Selected by round-robin scheduler & Running \\
+            Running & Calls \texttt{nathread\_yield()} & \texttt{NAT\_RUNNABLE} \\
+            Running & Awaits I/O or token & \texttt{NAT\_WAITING} \\
+            Running & Thread function returns & \texttt{NAT\_EXITED} \\
+            \hline
+        \end{tabular}
+    \end{center}
     \begin{itemize}
-        \item \textbf{Lightweight Cooperative Threads (\texttt{nathreads}):} Implemented purely in user space using coroutine stack switching without kernel intervention.
-        \item \textbf{Yielding and Scheduling:} Managed by a runtime scheduler using a round-robin loop. Threads voluntarily yield control via \texttt{nathread\_yield()}, saving their stack context and resuming the next ready thread.
-        \item \textbf{Preemptive Multitasking Transition:} Cooperative yielding assumes well-behaved threads that do not starve the CPU. Moving to true preemption requires hardware timer interrupts (signals), kernel scheduling, and synchronization primitives (thread locks / mutexes) to protect shared data structures against race conditions.
+        \item \textbf{Voluntary Yielding:} Thread invokes \texttt{nathread\_yield()} $\to$ \texttt{co\_switchto(main\_co, NULL)} returning control to the runtime scheduler.
+        \item \textbf{Round-Robin Dispatch:} Scheduler scans thread table sequentially, selects the next \texttt{NAT\_RUNNABLE} thread, and executes \texttt{co\_switchto(target->co, NULL)}.
     \end{itemize}
 \end{definition}

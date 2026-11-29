@@ -1,0 +1,307 @@
+\section{Vektoranalysis: Kurven- und Oberflächenintegrale}
+
+\subsection{Parametrisierte Kurven \& Bogenlänge}
+
+\begin{definition}
+    \textbf{Parametrisierte Kurve \& Kinematik:} \\
+    Es sei $I = [a, b] \subset \mathbb{R}$ ein kompaktes Intervall. Eine stetig differenzierbare Abbildung
+    $$ \gamma: [a, b] \to \mathbb{R}^n, \quad t \mapsto \vec{x}(t) = \begin{pmatrix} x_1(t) \\ \vdots \\ x_n(t) \end{pmatrix} $$
+    heisst \textbf{parametrisierte Kurve} von Klasse $C^1$. Das Bild $\gamma([a, b]) \subset \mathbb{R}^n$ heisst die \textbf{Spur} (oder Bahn) der Kurve.
+    
+    Aus physikalisch-kinematischer Sicht interpretiert man den Parameter $t$ als \textbf{Zeit} und $\vec{x}(t)$ als \textbf{Ort} eines Punktteilchens:
+    \begin{itemize}
+        \item \textbf{Momentane Geschwindigkeit:}
+        $$ \vec{v}(t) := \dot{\gamma}(t) = \vec{x}'(t) = \frac{d\vec{x}}{dt} = \begin{pmatrix} \dot{x}_1(t) \\ \vdots \\ \dot{x}_n(t) \end{pmatrix} $$
+        Der Geschwindigkeitsvektor $\vec{v}(t)$ ist tangential zur Bahn und zeigt stets in die momentane Bewegungsrichtung (unter Berücksichtigung der Orientierung).
+        \item \textbf{Momentane Schnelligkeit:} Der Betrag (die euklidische Norm) des Geschwindigkeitsvektors:
+        $$ \|\vec{v}(t)\| = \|\dot{\gamma}(t)\| = \sqrt{\sum_{k=1}^n (\dot{x}_k(t))^2} = \sqrt{\dot{x}_1(t)^2 + \dots + \dot{x}_n(t)^2} $$
+        \item \textbf{Momentane Beschleunigung:} Die zeitliche Änderung der Geschwindigkeit:
+        $$ \vec{a}(t) := \ddot{\gamma}(t) = \vec{v}'(t) = \frac{d\vec{v}}{dt} = \begin{pmatrix} \ddot{x}_1(t) \\ \vdots \\ \ddot{x}_n(t) \end{pmatrix} $$
+    \end{itemize}
+    Eine Kurve heisst \textbf{regulär}, falls $\dot{\gamma}(t) \neq 0$ für alle $t \in [a, b]$ gilt (kein momentaner Stillstand, wohlbestimmte Tangentenrichtung).
+\end{definition}
+
+\begin{definition}
+    \textbf{Bogenlänge (Kurvenlänge):} \\
+    Sei $\gamma: [a, b] \to \mathbb{R}^n$ eine stetig differenzierbare Kurve. Die \textbf{Bogenlänge} $L(\gamma)$ der Kurve ist definiert durch:
+    $$ L(\gamma) := \int_a^b \|\dot{\gamma}(t)\| \, dt = \int_a^b \sqrt{\sum_{k=1}^n (\dot{x}_k(t))^2} \, dt $$
+    Ist $\gamma$ nur stückweise $C^1$ mit einer Zerlegung $a = t_0 < t_1 < \dots < t_m = b$, so summiert man die Längen der Teilintervalle:
+    $$ L(\gamma) = \sum_{j=1}^m \int_{t_{j-1}}^{t_j} \|\dot{\gamma}(t)\| \, dt $$
+\end{definition}
+
+\begin{theorem}
+    \textbf{Parametrisierungsinvarianz der Bogenlänge:} \\
+    Die Bogenlänge ist eine rein geometrische Eigenschaft der Kurvenspur und \textbf{unabhängig von der gewählten Parametrisierung}.
+    Ist $\psi: [c, d] \to [a, b]$ ein $C^1$-Diffeomorphismus (Umparametrisierung), so hat die umparametrisierte Kurve $\tilde{\gamma} := \gamma \circ \psi: [c, d] \to \mathbb{R}^n$ exakt dieselbe Länge:
+    $$ L(\tilde{\gamma}) = L(\gamma) $$
+\end{theorem}
+
+\begin{remark}
+    \textbf{Didaktische Intuition zur Bogenlänge:}
+    \begin{itemize}
+        \item \textbf{Infinitesimaler Pythagoras:} Ein kleiner Zeitschritt $dt$ bewirkt eine Ortsverschiebung $d\vec{x} = \dot{\gamma}(t) \, dt$. Nach dem Satz des Pythagoras beträgt die infinitesimale Weglänge:
+        $$ ds = \|d\vec{x}\| = \sqrt{dx_1^2 + \dots + dx_n^2} = \|\dot{\gamma}(t)\| \, dt $$
+        Die Gesamtlänge $L = \int ds$ ist die kontinuierliche Aufsummierung aller infinitesimalen Teilstrecken.
+        \item \textbf{Kinematik:} Integration der Schnelligkeit über die Zeit ergibt die zurückgelegte Wegstrecke: $\text{Weg} = \int \text{Schnelligkeit} \cdot dt$.
+    \end{itemize}
+\end{remark}
+
+\begin{example}
+    \textbf{Kochrezept: Kurvenlänge berechnen}
+    
+    \begin{enumerate}
+        \item \textbf{Kurve parametrisieren:} Stelle $\gamma(t)$ für $t \in [a, b]$ auf (z.B. Kreis: $\gamma(t) = (R\cos t, R\sin t)^T$).
+        \item \textbf{Geschwindigkeitsvektor bilden:} Leite jede Komponente nach dem Parameter $t$ ab: $\dot{\gamma}(t) = (\dot{x}_1(t), \dots, \dot{x}_n(t))^T$.
+        \item \textbf{Schnelligkeit berechnen \& vereinfachen:}
+        $$ \|\dot{\gamma}(t)\| = \sqrt{\dot{x}_1(t)^2 + \dots + \dot{x}_n(t)^2} $$
+        Nutze gezielt trigonometrische Identitäten ($\cos^2 t + \sin^2 t = 1$) oder binomische Formeln, um den Wurzelausdruck zu vereinfachen.
+        \item \textbf{1D-Integral auswerten:} Berechne $L(\gamma) = \int_a^b \|\dot{\gamma}(t)\| \, dt$.
+    \end{enumerate}
+
+    \textbf{Konkretes Rechenbeispiel: Schraubenlinie (Helix)} \\
+    Gegeben sei die Helix $\gamma: [0, 2\pi] \to \mathbb{R}^3$ mit Radius $R > 0$ und Ganghöhe $c > 0$:
+    $$ \gamma(t) = \begin{pmatrix} R \cos t \\ R \sin t \\ c t \end{pmatrix}, \quad t \in [0, 2\pi] $$
+    \begin{itemize}
+        \item \textbf{Ableitung:} $\dot{\gamma}(t) = (-R\sin t, \; R\cos t, \; c)^T$.
+        \item \textbf{Norm:} $\|\dot{\gamma}(t)\| = \sqrt{(-R\sin t)^2 + (R\cos t)^2 + c^2} = \sqrt{R^2(\sin^2 t + \cos^2 t) + c^2} = \sqrt{R^2 + c^2}$.
+        \item \textbf{Bogenlänge:} Da die Schnelligkeit konstant ist, folgt sofort:
+        $$ L(\gamma) = \int_0^{2\pi} \sqrt{R^2 + c^2} \, dt = 2\pi \sqrt{R^2 + c^2} $$
+    \end{itemize}
+\end{example}
+
+
+\subsection{Kurvenintegrale 1. Art (Skalarfelder / Bogenlänge)}
+
+\begin{definition}
+    \textbf{Kurvenintegral 1. Art (Skalares Kurvenintegral):} \\
+    Es sei $B \subset \mathbb{R}^n$ offen, $\rho: B \to \mathbb{R}$ eine stetige skalare Funktion und $\gamma: [a, b] \to B$ eine stückweise stetig differenzierbare Kurve.
+    Das \textbf{Kurvenintegral 1. Art} von $\rho$ entlang $\gamma$ ist definiert als:
+    $$ \int_\gamma \rho \, ds := \int_a^b \rho(\gamma(t)) \cdot \|\dot{\gamma}(t)\| \, dt $$
+    Hierbei bezeichnet $ds := \|\dot{\gamma}(t)\| \, dt$ das \textbf{skalare Linienelement} (Bogenelement).
+\end{definition}
+
+\begin{remark}
+    \textbf{Didaktische Intuition \& Anwendungen des Integrals 1. Art:}
+    \begin{itemize}
+        \item \textbf{Masse eines gekrümmten Drahtes:} Interpretiert man $\gamma$ als dünnen Draht und $\rho(x)$ als lokale Massendichte (Masse pro Längeneinheit, z.B. in $\mathrm{kg/m}$), so liefert das Integral exakt die \textbf{Gesamtmasse}:
+        $$ M = \int_\gamma \rho \, ds = \int_a^b \rho(\gamma(t)) \|\dot{\gamma}(t)\| \, dt $$
+        Der Massenschwerpunkt des Drahtes liegt bei $\vec{x}_S = \frac{1}{M} \int_\gamma \vec{x} \, \rho(\vec{x}) \, ds$.
+        \item \textbf{Spezialfall Bogenlänge:} Setzt man die konstante Dichte $\rho \equiv 1$, so reproduziert das Integral exakt die Bogenlänge:
+        $$ \int_\gamma 1 \, ds = \int_a^b \|\dot{\gamma}(t)\| \, dt = L(\gamma) $$
+        \item \textbf{Richtungsunabhängigkeit:} Da die Schnelligkeit $\|\dot{\gamma}(t)\| \ge 0$ immer positiv ist, hängt das Kurvenintegral 1. Art \textbf{nicht von der Orientierung} des Durchlaufens ab:
+        $$ \int_{-\gamma} \rho \, ds = \int_\gamma \rho \, ds $$
+    \end{itemize}
+\end{remark}
+
+\begin{example}
+    \textbf{Berechnung eines Kurvenintegrals 1. Art} \\
+    Ein Draht im $\mathbb{R}^2$ habe die Form des oberen Einheits-Halbkreises $\gamma(t) = (\cos t, \sin t)^T$ mit $t \in [0, \pi]$. Seine Längendichte wachse mit der Höhe: $\rho(x, y) = y$.
+    \begin{itemize}
+        \item \textbf{Ableitung \& Norm:} $\dot{\gamma}(t) = (-\sin t, \cos t)^T \implies \|\dot{\gamma}(t)\| = \sqrt{\sin^2 t + \cos^2 t} = 1$.
+        \item \textbf{Dichte auf der Kurve:} $\rho(\gamma(t)) = y(t) = \sin t$.
+        \item \textbf{Gesamtmasse:}
+        $$ M = \int_\gamma \rho \, ds = \int_0^\pi \sin(t) \cdot 1 \, dt = [-\cos t]_0^\pi = -(-1) - (-1) = 2 $$
+    \end{itemize}
+\end{example}
+
+
+\subsection{Kurvenintegrale 2. Art (Vektorfelder \& 1-Formen)}
+
+\begin{definition}
+    \textbf{Vektorfeld im $\mathbb{R}^n$:} \\
+    Ein \textbf{Vektorfeld} auf einer offenen Teilmenge $B \subset \mathbb{R}^n$ ist eine $\mathbb{R}^n$-wertige Funktion $V: B \to \mathbb{R}^n$.
+    Man schreibt:
+    $$ V(x) = \begin{pmatrix} V_1(x) \\ \vdots \\ V_n(x) \end{pmatrix} \equiv \sum_{k=1}^n V_k(x) \, \frac{\partial}{\partial x_k} $$
+    Ein Vektorfeld heisst stetig (bzw. $C^k$), wenn jede seiner Komponentenfunktionen $V_i: B \to \mathbb{R}$ stetig (bzw. $C^k$) ist.
+\end{definition}
+
+\begin{definition}
+    \textbf{Linienintegral / Wegintegral (Kurvenintegral 2. Art):} \\
+    Es sei $B \subset \mathbb{R}^n$ offen, $V: B \to \mathbb{R}^n$ ein stetiges Vektorfeld und $\gamma: [a, b] \to B$ eine stückweise $C^1$-Kurve.
+    Das \textbf{Linienintegral} (oder Wegintegral) von $V$ entlang $\gamma$ ist definiert durch:
+    $$ \int_\gamma V \cdot d\vec{s} := \int_a^b \langle V(\gamma(t)), \dot{\gamma}(t) \rangle \, dt = \int_a^b \sum_{k=1}^n V_k(\gamma(t)) \, \dot{\gamma}_k(t) \, dt $$
+    Hierbei ist $d\vec{s} := \dot{\gamma}(t) \, dt = \vec{T}(t) \, ds$ das \textbf{gerichtete infinitesimale Wegelement}, wobei $\vec{T}(t) = \frac{\dot{\gamma}(t)}{\|\dot{\gamma}(t)\|}$ den Tangenteneinheitsvektor bezeichnet.
+\end{definition}
+
+\begin{definition}
+    \textbf{Darstellung als Differentialform / 1-Form:} \\
+    Im $\mathbb{R}^2$ mit Koordinaten $(x, y)$ und Komponenten $V(x, y) = (P(x, y), Q(x, y))^T$ schreibt man das Kurvenintegral als \textbf{Pfaffsche Form} (1-Form):
+    $$ \int_\gamma P(x, y) \, dx + Q(x, y) \, dy := \int_a^b \left( P(\gamma(t)) \, \frac{d\gamma_1}{dt} + Q(\gamma(t)) \, \frac{d\gamma_2}{dt} \right) dt $$
+    Analog lautet die Darstellung im $\mathbb{R}^3$ für $V = (P, Q, R)^T$:
+    $$ \int_\gamma P \, dx + Q \, dy + R \, dz := \int_a^b \left( P(\gamma(t)) \, \dot{\gamma}_1(t) + Q(\gamma(t)) \, \dot{\gamma}_2(t) + R(\gamma(t)) \, \dot{\gamma}_3(t) \right) dt $$
+\end{definition}
+
+\begin{remark}
+    \textbf{Geometrische \& Physikalische Bedeutung (Arbeit im Kraftfeld):}
+    \begin{itemize}
+        \item \textbf{Physikalisches Arbeitsintegral:} Wirkt entlang einer Bahn $\gamma$ ein Kraftfeld $\vec{F} = V$, so entspricht das Linienintegral der verrichteten mechanischen \textbf{Arbeit}:
+        $$ W = \int_\gamma \vec{F} \cdot d\vec{s} = \int_a^b \langle \vec{F}(\gamma(t)), \dot{\gamma}(t) \rangle \, dt $$
+        \item \textbf{Rolle der Tangentialkomponente:}
+        Wegen $\langle V, \dot{\gamma} \rangle = \langle V, \vec{T} \rangle \cdot \|\dot{\gamma}\|$ geht ausschließlich die \textbf{Projektion des Vektorfeldes auf die Tangente} in das Integral ein:
+        $$ \int_\gamma V \cdot d\vec{s} = \int_\gamma \langle V, \vec{T} \rangle \, ds $$
+        Feldkomponenten senkrecht zur Bewegung leisten \textbf{keine Arbeit} (z.B. Lorenzkraft auf geladene Teilchen im Magnetfeld: $\vec{F}_L \perp \vec{v} \implies W = 0$).
+        \item \textbf{Zirkulation:} Ist die Kurve geschlossen ($\gamma(a) = \gamma(b)$), so nennt man das Linienintegral die \textbf{Zirkulation} des Vektorfeldes und schreibt häufig $\oint_\gamma V \cdot d\vec{s}$.
+    \end{itemize}
+\end{remark}
+
+\begin{theorem}
+    \textbf{Eigenschaften des Linienintegrals (Satz aus Folie 11):} \\
+    Sei $B \subset \mathbb{R}^n$ offen, $V: B \to \mathbb{R}^n$ ein stetiges Vektorfeld und $\gamma: [a, b] \to B$ eine stückweise $C^1$-Kurve.
+    \begin{enumerate}
+        \item \textbf{Parametrisierungsinvarianz:}
+        Sei $\psi: [c, d] \to [a, b]$ ein stückweise stetig differenzierbarer, monoton wachsender Homöomorphismus ($\psi' > 0$ fast überall, d.h. orientierungserhaltender Parametrisierungswechsel). Für die umparametrisierte Kurve $\tilde{\gamma} = \gamma \circ \psi$ gilt:
+        $$ \int_{\tilde{\gamma}} V \cdot d\vec{s} = \int_\gamma V \cdot d\vec{s} $$
+        \item \textbf{Richtungsumkehr (Orientierung):}
+        Wird die Kurve in umgekehrter Richtung durchlaufen, bezeichnet durch $-\gamma: [-b, -a] \to B, \; t \mapsto \gamma(-t)$ (oder äquivalent $\tau \mapsto \gamma(a+b-\tau)$ auf $[a, b]$), so kehrt sich das Vorzeichen des Integrals um:
+        $$ \int_{-\gamma} V \cdot d\vec{s} = - \int_\gamma V \cdot d\vec{s} $$
+        \item \textbf{Standardabschätzung:}
+        $$ \left| \int_\gamma V \cdot d\vec{s} \right| \le L(\gamma) \cdot \sup_{t \in [a, b]} \|V(\gamma(t))\| $$
+        \item \textbf{Additivität \& Kurvenketten:}
+        Setzt man Kurven $\gamma_1: [t_0, t_1] \to B$ und $\gamma_2: [t_1, t_2] \to B$ mit $\gamma_1(t_1) = \gamma_2(t_1)$ zusammen, so gilt:
+        $$ \int_{\gamma_1 + \gamma_2} V \cdot d\vec{s} = \int_{\gamma_1} V \cdot d\vec{s} + \int_{\gamma_2} V \cdot d\vec{s} $$
+        Allgemein versteht man unter einer \textbf{Kette} von Kurven eine endliche ganzzahlige Linearkombination $\gamma = \sum_i k_i \gamma_i$ ($k_i \in \mathbb{Z}$), und das Integral ist gegeben durch:
+        $$ \int_\gamma V \cdot d\vec{s} = \sum_i k_i \int_{\gamma_i} V \cdot d\vec{s} $$
+    \end{enumerate}
+\end{theorem}
+
+\begin{example}
+    \textbf{Kochrezept: Kurvenintegral 2. Art berechnen}
+    
+    \begin{enumerate}
+        \item \textbf{Kurve $\gamma(t)$ aufstellen:} Intervall $[a, b]$ und Komponenten $x_1(t), \dots, x_n(t)$ festlegen.
+        \item \textbf{Geschwindigkeit $\dot{\gamma}(t)$ bestimmen:} Komponenten einzeln nach $t$ ableiten.
+        \item \textbf{Vektorfeld auf der Kurve auswerten:} Ersetze alle Raumvariablen im Vektorfeld durch die Kurvenkoordinaten: $V(\gamma(t))$.
+        \item \textbf{Skalarprodukt ausführen:} Berechne den Integranden $\langle V(\gamma(t)), \dot{\gamma}(t) \rangle$.
+        \item \textbf{1D-Integral lösen:} Werte $\int_a^b \langle V(\gamma(t)), \dot{\gamma}(t) \rangle \, dt$ aus.
+    \end{enumerate}
+
+    \textbf{Konkretes Rechenbeispiel: Wirbelfeld auf dem Kreisbogen} \\
+    Berechne das Linienintegral von $V(x, y) = \begin{pmatrix} -y \\ x \end{pmatrix}$ entlang des oberen Einheits-Halbkreises $\gamma(t) = \begin{pmatrix} \cos t \\ \sin t \end{pmatrix}$, $t \in [0, \pi]$.
+    \begin{itemize}
+        \item $\dot{\gamma}(t) = \begin{pmatrix} -\sin t \\ \cos t \end{pmatrix}$.
+        \item $V(\gamma(t)) = \begin{pmatrix} -y(t) \\ x(t) \end{pmatrix} = \begin{pmatrix} -\sin t \\ \cos t \end{pmatrix}$.
+        \item Skalarprodukt:
+        $$ \langle V(\gamma(t)), \dot{\gamma}(t) \rangle = (-\sin t)(-\sin t) + (\cos t)(\cos t) = \sin^2 t + \cos^2 t = 1 $$
+        \item Integral:
+        $$ \int_\gamma V \cdot d\vec{s} = \int_0^\pi 1 \, dt = \pi $$
+    \end{itemize}
+\end{example}
+
+
+\subsection{Parametrisierte Flächen \& Gramsche Determinante}
+
+\begin{definition}
+    \textbf{Parametrisierte Fläche im $\mathbb{R}^n$:} \\
+    Es sei $B \subset \mathbb{R}^2$ ein offenes oder Jordan-messbares Gebiet. Eine stetig differenzierbare Abbildung
+    $$ p: B \to \mathbb{R}^n, \quad (s, t) \mapsto p(s, t) = \begin{pmatrix} x_1(s, t) \\ \vdots \\ x_n(s, t) \end{pmatrix} \quad (n \ge 2) $$
+    heisst \textbf{parametrisierte Fläche}. Die Bildmenge $F := p(B) \subset \mathbb{R}^n$ heisst die Fläche.
+\end{definition}
+
+\begin{definition}
+    \textbf{Tangentialvektoren:} \\
+    Die partiellen Ableitungen von $p$ nach den beiden Parametern $s$ und $t$:
+    $$ v_s := p_s := \frac{\partial p}{\partial s} = \begin{pmatrix} \frac{\partial x_1}{\partial s} \\ \vdots \\ \frac{\partial x_n}{\partial s} \end{pmatrix}, \quad v_t := p_t := \frac{\partial p}{\partial t} = \begin{pmatrix} \frac{\partial x_1}{\partial t} \\ \vdots \\ \frac{\partial x_n}{\partial t} \end{pmatrix} $$
+    sind tangential an die Koordinatenlinien $s \mapsto p(s, t_0)$ bzw. $t \mapsto p(s_0, t)$ auf der Fläche.
+    Ein Punkt $p(s, t)$ heisst \textbf{regulär}, wenn die Jacobi-Matrix $Dp(s, t) = (v_s, v_t) \in \mathbb{R}^{n \times 2}$ den maximalen Rang 2 besitzt (d.h. $v_s$ und $v_t$ sind linear unabhängig). In diesem Fall spannen $v_s$ und $v_t$ die \textbf{Tangentialebene} $T_{p(s,t)} F$ auf.
+\end{definition}
+
+\begin{definition}
+    \textbf{Gramsche Determinante:} \\
+    Für die Tangentialvektoren $v_s, v_t \in \mathbb{R}^n$ ist die \textbf{Gramsche Determinante} definiert als:
+    $$ \operatorname{Gram}(v_s, v_t) := \det \begin{pmatrix} v_s \cdot v_s & v_s \cdot v_t \\ v_t \cdot v_s & v_t \cdot v_t \end{pmatrix} = \|v_s\|^2 \|v_t\|^2 - (v_s \cdot v_t)^2 $$
+\end{definition}
+
+\begin{important}
+    \textbf{Klausur-Tipp: Äquivalenz im $\mathbb{R}^3$ via Lagrange-Identität!} \\
+    Warum misst die Gramsche Determinante ein Flächenelement?
+    \begin{itemize}
+        \item \textbf{Geometrie des Parallelogramms:} Die Vektoren $v_s, v_t$ spannen im Raum ein infinitesimales Parallelogramm auf. Dessen Flächeninhalt ist:
+        $$ A = \|v_s\| \|v_t\| \sin\alpha $$
+        Wegen $\cos\alpha = \frac{v_s \cdot v_t}{\|v_s\| \|v_t\|}$ und $\sin^2\alpha = 1 - \cos^2\alpha$ folgt:
+        $$ A^2 = \|v_s\|^2 \|v_t\|^2 (1 - \cos^2\alpha) = \|v_s\|^2 \|v_t\|^2 - (v_s \cdot v_t)^2 = \operatorname{Gram}(v_s, v_t) $$
+        \item \textbf{Lagrange-Identität im $\mathbb{R}^3$:} Für beliebige Vektoren $a, b \in \mathbb{R}^3$ gilt stets:
+        $$ \|a \times b\|^2 = \|a\|^2 \|b\|^2 - (a \cdot b)^2 $$
+        Setzt man $a = v_s$ und $b = v_t$, so ergibt sich die fundamentale Identität für Flächen im dreidimensionalen Raum:
+        $$ \sqrt{\operatorname{Gram}(v_s, v_t)} = \|v_s \times v_t\| = \|p_s \times p_t\| $$
+    \end{itemize}
+    \textbf{Fazit für Klausuren:} Im $\mathbb{R}^3$ berechnet man das infinitesimale Flächenelement \textbf{immer direkt über die Länge des Normalenvektors aus dem Kreuzprodukt}:
+    $$ dF = d\sigma = \|p_s \times p_t\| \, ds \, dt $$
+\end{important}
+
+
+\subsection{Flächeninhalt \& Skalares Oberflächenintegral}
+
+\begin{definition}
+    \textbf{Flächeninhalt einer parametrisierten Fläche:} \\
+    Es sei $p: B \subset \mathbb{R}^2 \to \mathbb{R}^n$ ($n \ge 2$) eine reguläre parametrisierte Fläche. Der \textbf{Flächeninhalt} $F = \operatorname{vol}_2(p(B))$ ist definiert durch:
+    $$ F := \int_B \sqrt{\operatorname{Gram}(v_s, v_t)} \, ds \, dt $$
+    Im dreidimensionalen Raum $\mathbb{R}^3$ vereinfacht sich dies mit $v_s = p_s$ und $v_t = p_t$ zu:
+    $$ F = \int_B \|p_s \times p_t\| \, ds \, dt $$
+\end{definition}
+
+\begin{definition}
+    \textbf{Skalares Oberflächenintegral (Oberflächenintegral 1. Art):} \\
+    Es sei $B \subset \mathbb{R}^n$ offen, $\rho: B \to \mathbb{R}$ eine stetige skalare Funktion und $F = p(G) \subset B$ eine durch $p: G \subset \mathbb{R}^2 \to \mathbb{R}^n$ parametrisierte Fläche.
+    Das \textbf{skalare Oberflächenintegral} von $\rho$ über $F$ ist definiert durch:
+    $$ \int_F \rho \, d\sigma = \int_F \rho \, dF := \int_G \rho(p(s, t)) \, \sqrt{\operatorname{Gram}(v_s, v_t)} \, ds \, dt $$
+    Im Spezialfall des $\mathbb{R}^3$ lautet die Formel:
+    $$ \int_F \rho \, d\sigma = \int_G \rho(p(s, t)) \, \|p_s \times p_t\| \, ds \, dt $$
+    \textbf{Physikalische Bedeutung:} Stellt $\rho$ eine Massen-Flächendichte (in $\mathrm{kg/m^2}$) oder Ladungsdichte dar, so liefert das Integral die \textbf{Gesamtmasse} bzw. \textbf{Gesamtladung} der gekrümmten Fläche. Für $\rho \equiv 1$ erhält man exakt den Flächeninhalt $F$.
+\end{definition}
+
+\begin{theorem}
+    \textbf{Spezialfall: Funktionsgraph $z = f(x, y)$ im $\mathbb{R}^3$:} \\
+    Wird eine Fläche als Graph einer stetig differenzierbaren Funktion $f: B \subset \mathbb{R}^2 \to \mathbb{R}$ dargestellt, so verwendet man die kartesische Standardparametrisierung mit Parametern $(x, y)$:
+    $$ p(x, y) = \begin{pmatrix} x \\ y \\ f(x, y) \end{pmatrix}, \quad (x, y) \in B $$
+    Die Tangentialvektoren lauten:
+    $$ p_x = \begin{pmatrix} 1 \\ 0 \\ f_x \end{pmatrix}, \quad p_y = \begin{pmatrix} 0 \\ 1 \\ f_y \end{pmatrix} $$
+    Das Kreuzprodukt liefert den Normalenvektor:
+    $$ p_x \times p_y = \begin{pmatrix} -f_x \\ -f_y \\ 1 \end{pmatrix} \implies \|p_x \times p_y\| = \sqrt{1 + f_x^2 + f_y^2} $$
+    Damit gilt für das \textbf{Flächenelement des Funktionsgraphen}:
+    $$ dF = \sqrt{1 + f_x(x, y)^2 + f_y(x, y)^2} \, dx \, dy $$
+    \begin{itemize}
+        \item \textbf{Flächeninhalt des Graphen:}
+        $$ F = \iint_B \sqrt{1 + f_x^2 + f_y^2} \, dx \, dy $$
+        \item \textbf{Oberflächenintegral 1. Art über dem Graphen:}
+        $$ \int_F \rho \, dF = \iint_B \rho(x, y, f(x, y)) \sqrt{1 + f_x^2 + f_y^2} \, dx \, dy $$
+    \end{itemize}
+\end{theorem}
+
+\begin{definition}
+    \textbf{Ausblick: Flussintegral eines Vektorfeldes (Oberflächenintegral 2. Art):} \\
+    Sei $V: B \to \mathbb{R}^3$ ein stetiges Vektorfeld und $F = p(G)$ eine orientierte Fläche mit Einheitsnormalenvektor $\vec{n} = \frac{p_s \times p_t}{\|p_s \times p_t\|}$.
+    Das \textbf{Flussintegral} von $V$ durch die Fläche $F$ ist gegeben durch:
+    $$ \int_F V \cdot \vec{n} \, d\sigma := \int_G V(p(s, t)) \cdot \frac{p_s \times p_t}{\|p_s \times p_t\|} \, \|p_s \times p_t\| \, ds \, dt = \int_G V(p(s, t)) \cdot (p_s \times p_t) \, ds \, dt $$
+    Die Norm des Normalenvektors kürzt sich exakt mit dem skalaren Flächenelement weg!
+\end{definition}
+
+\begin{example}
+    \textbf{Kochrezept: Flächeninhalt \& Oberflächenintegral berechnen}
+    
+    \begin{enumerate}
+        \item \textbf{Fläche parametrisieren:}
+        \begin{itemize}
+            \item Liegt ein Funktionsgraph $z = f(x, y)$ vor? $\implies$ Standardformel mit $\sqrt{1 + f_x^2 + f_y^2} \, dx \, dy$ nutzen.
+            \item Rotationskörper / Sphäre / Zylinder? $\implies$ Passende Parameter $(s, t)$ wählen (z.B. Kugelkoordinaten $(\theta, \varphi)$ auf der Sphäre mit festem Radius $R$).
+        \end{itemize}
+        \item \textbf{Tangentialvektoren bilden:} $p_s = \frac{\partial p}{\partial s}$ und $p_t = \frac{\partial p}{\partial t}$.
+        \item \textbf{Normalenvektor \& Flächenelement berechnen:} Kreuzprodukt $p_s \times p_t$ berechnen und dessen Betrag $\|p_s \times p_t\|$ vereinfachen.
+        \item \textbf{Dichte einsetzen (falls vorhanden):} Funktion $\rho(p(s, t))$ mit dem Flächenelement multiplizieren.
+        \item \textbf{2D-Integral über $B$ auswerten:} Die Integration über die Parametergrenzen ausführen.
+    \end{enumerate}
+
+    \textbf{Konkretes Rechenbeispiel: Flächeninhalt der Kugeloberfläche (Sphäre)} \\
+    Die Kugeloberfläche mit Radius $R > 0$ wird parametrisiert durch Kugelkoordinaten mit festem $r = R$:
+    $$ p(\theta, \varphi) = \begin{pmatrix} R \sin\theta \cos\varphi \\ R \sin\theta \sin\varphi \\ R \cos\theta \end{pmatrix}, \quad (\theta, \varphi) \in [0, \pi] \times [0, 2\pi] $$
+    \begin{itemize}
+        \item \textbf{Tangentialvektoren:}
+        $$ p_\theta = \begin{pmatrix} R \cos\theta \cos\varphi \\ R \cos\theta \sin\varphi \\ -R \sin\theta \end{pmatrix}, \quad p_\varphi = \begin{pmatrix} -R \sin\theta \sin\varphi \\ R \sin\theta \cos\varphi \\ 0 \end{pmatrix} $$
+        \item \textbf{Kreuzprodukt:}
+        $$ p_\theta \times p_\varphi = \begin{pmatrix} R^2 \sin^2\theta \cos\varphi \\ R^2 \sin^2\theta \sin\varphi \\ R^2 \sin\theta \cos\theta (\cos^2\varphi + \sin^2\varphi) \end{pmatrix} = R^2 \sin\theta \begin{pmatrix} \sin\theta \cos\varphi \\ \sin\theta \sin\varphi \\ \cos\theta \end{pmatrix} $$
+        \item \textbf{Norm des Flächenelements:}
+        Da der Vektor in der Klammer die Einheitskugel darstellt (Norm $1$) und $\sin\theta \ge 0$ auf $[0, \pi]$ gilt:
+        $$ \|p_\theta \times p_\varphi\| = R^2 \sin\theta $$
+        \item \textbf{Gesamtfläche der Kugel:}
+        $$ F = \int_0^{2\pi} \int_0^\pi R^2 \sin\theta \, d\theta \, d\varphi = R^2 \left( \int_0^{2\pi} 1 \, d\varphi \right) \left( \int_0^\pi \sin\theta \, d\theta \right) = R^2 \cdot 2\pi \cdot [-\cos\theta]_0^\pi = 4\pi R^2 $$
+    \end{itemize}
+\end{example}
